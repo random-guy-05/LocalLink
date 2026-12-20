@@ -1,0 +1,2 @@
+d106cc890112761154d7cc19159beb47b6b79979bbf46da5c5a04e19df7c4016  LocalLink-0.5.3-legacy-macos12.3-universal.dmg
+d33c1c294edfb70cca9d3d2d1e01d660e997b62af840b8d45fba0ad27fbec289  LocalLink-0.5.3-universal.dmg

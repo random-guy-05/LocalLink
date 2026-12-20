@@ -21,7 +21,19 @@ The Legacy build keeps hardware H.264/HEVC, remote control, full screen, saved k
 
 Builds are ad-hoc signed and not notarized. If macOS blocks the app, use [Privacy & Security → Open Anyway](https://support.apple.com/102445).
 
-Compare the downloaded file with the [published checksums](https://github.com/random-guy-05/LocalLink/releases/download/v0.5.3/SHA256SUMS.txt) using `shasum -a 256 <downloaded-file>`.
+### Verify a download
+
+From this checkout, run the command for the DMG you downloaded. Each checks a single file against the [v0.5.3 checksums](checksums/v0.5.3.txt) without mounting the image.
+
+```sh
+# Sonoma and later
+bash scripts/verify-download.sh ~/Downloads/LocalLink-0.5.3-universal.dmg
+
+# Monterey 12.3 and Ventura
+bash scripts/verify-download.sh ~/Downloads/LocalLink-0.5.3-legacy-macos12.3-universal.dmg
+```
+
+Without a checkout, run `shasum -a 256` on the DMG and compare the result with the [release checksum file](https://github.com/random-guy-05/LocalLink/releases/download/v0.5.3/SHA256SUMS.txt).
 
 ## Setup
 
