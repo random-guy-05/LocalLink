@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Delay Core Audio setup until a valid audio frame arrives. Video-only sessions and connection tests can now run without opening an audio device.
+
+## [0.5.3](https://github.com/random-guy-05/LocalLink/releases/tag/v0.5.3)
+
+- Added a separate universal build for macOS 12.3 and 13 with Monterey window controls, video presentation and Retina capture sizing. The standard build targets macOS 14 and later.
+
 ## 0.5.2
 
 - Both windows use a standard macOS title bar. The green button toggles native full screen instead of zooming; Control–Command–F and the toolbar do the same.

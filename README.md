@@ -2,9 +2,9 @@
 
 # LocalLink
 
-A native remote desktop app for your own Macs. LocalLink does its own screen capture, hardware video encoding and decoding, system audio, and mouse and keyboard control. It needs no Parsec, Sunshine, Moonlight, browser or streaming server. Tailscale provides the private connection between the two Macs.
+View and control one Mac from another over Tailscale. LocalLink captures the screen and system audio on the host, encodes video in hardware and sends keyboard and mouse input back from the viewer.
 
-**[Download v0.5.3](https://github.com/random-guy-05/LocalLink/releases/tag/v0.5.3)** · Intel and Apple Silicon
+[Download the v0.5.3 prerelease](https://github.com/random-guy-05/LocalLink/releases/tag/v0.5.3) · [Pair two Macs](#setup) · [Build from source](#build) · [Changelog](CHANGELOG.md)
 
 ![LocalLink dashboard](assets/preview.png)
 
@@ -15,11 +15,13 @@ A native remote desktop app for your own Macs. LocalLink does its own screen cap
 | [LocalLink-0.5.3-universal.dmg](https://github.com/random-guy-05/LocalLink/releases/download/v0.5.3/LocalLink-0.5.3-universal.dmg) | 14 Sonoma or later |
 | [LocalLink-0.5.3-legacy-macos12.3-universal.dmg](https://github.com/random-guy-05/LocalLink/releases/download/v0.5.3/LocalLink-0.5.3-legacy-macos12.3-universal.dmg) | 12.3 Monterey and 13 Ventura |
 
-Pick the right DMG for each Mac separately; a Legacy viewer can connect to a Standard host. macOS 11 and earlier are not supported.
+Choose the DMG for each Mac independently. A Legacy viewer can connect to a Standard host. macOS 11 and earlier are not supported.
 
 The Legacy build keeps hardware H.264/HEVC, remote control, full screen, saved keys and reconnects. On a Monterey host, system audio capture is unavailable (it needs macOS 13), and launch at login must be set manually in System Preferences → Users & Groups → Login Items. A Monterey or Ventura two-Mac session has not been tested yet.
 
 Builds are ad-hoc signed and not notarized. If macOS blocks the app, use [Privacy & Security → Open Anyway](https://support.apple.com/102445).
+
+Compare the downloaded file with the [published checksums](https://github.com/random-guy-05/LocalLink/releases/download/v0.5.3/SHA256SUMS.txt) using `shasum -a 256 <downloaded-file>`.
 
 ## Setup
 

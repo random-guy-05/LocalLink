@@ -28,13 +28,18 @@ enum AudioPacket {
 
 // Audio engine calls and teardown belong to one channel queue; its completion count is locked.
 final class NativeAudioPlayer: @unchecked Sendable {
-    private let engine = AVAudioEngine()
-    private let player = AVAudioPlayerNode()
+    // Connection tests and video-only sessions never need a Core Audio device.
+    private lazy var engine: AVAudioEngine = {
+        let engine = AVAudioEngine()
+        engine.attach(player)
+        engine.connect(player, to: engine.mainMixerNode, format: format)
+        return engine
+    }()
+    private lazy var player = AVAudioPlayerNode()
     private let format = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: 48000, channels: 2, interleaved: false)!
     private var started = false
     private let lock = NSLock()
     private var queued = 0
-    init() { engine.attach(player); engine.connect(player, to: engine.mainMixerNode, format: format) }
     func play(_ data: Data) throws {
         guard data.count >= 5, let raw: UInt32 = data.integer(at: 0), raw > 0, raw <= 4096, data[4] <= 1, data.count == 5 + Int(raw) * 8 else { throw LinkError.message("Invalid audio frame.") }
         if !started { try engine.start(); player.play(); started = true }
@@ -55,5 +60,10 @@ final class NativeAudioPlayer: @unchecked Sendable {
             guard let self else { return }; self.lock.lock(); self.queued -= 1; self.lock.unlock()
         }
     }
-    func stop() { player.stop(); engine.stop(); started = false }
+    func stop() {
+        guard started else { return }
+        player.stop()
+        engine.stop()
+        started = false
+    }
 }

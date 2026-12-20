@@ -9,3 +9,8 @@ __pycache__/
 known_hosts*
 *.pem
 *.key
+
+# Local configuration and generated files
+.env
+.env.*
+!.env.example
