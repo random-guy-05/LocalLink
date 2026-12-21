@@ -1,5 +1,5 @@
-import SwiftUI
 import AppKit
+import SwiftUI
 
 @MainActor enum NativeWindowControls {
     static func configure(_ window: NSWindow) {

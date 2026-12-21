@@ -20,5 +20,7 @@ extension EnvironmentValues {
 struct ModernWindowContent<Content: View>: View {
     @Environment(\.openWindow) private var openWindow
     @ViewBuilder var content: () -> Content
-    var body: some View { content().environment(\.localWindowAction, LocalWindowAction { openWindow(id: $0) }) }
+    var body: some View {
+        content().environment(\.localWindowAction, LocalWindowAction { openWindow(id: $0) })
+    }
 }
