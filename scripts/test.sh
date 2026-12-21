@@ -12,14 +12,14 @@ mkdir -p "$task_scratch"
   -parse-as-library -o "$task_scratch/native-transport"
 "$task_scratch/native-transport"
 if [[ "${LOCALLINK_SKIP_HARDWARE_TEST:-0}" != "1" ]]; then
-  /usr/bin/xcrun swiftc "${task_flags[@]}" "$task_source/Sources/Transport.swift" "$task_source/Sources/Experience.swift" "$task_source/Sources/Video.swift" \
+  /usr/bin/xcrun swiftc "${task_flags[@]}" "$task_source/Sources/Transport.swift" "$task_source/Sources/DisplayAndSessionSettings.swift" "$task_source/Sources/Video.swift" \
     "$task_source/Sources/Audio.swift" "$task_source/Tests/NativeVideo.swift" \
     -parse-as-library -o "$task_scratch/native-video"
   "$task_scratch/native-video"
 fi
 
-/usr/bin/xcrun swiftc "${task_flags[@]}" "$task_source/Sources/Transport.swift" "$task_source/Sources/Experience.swift" \
-  "$task_source/Sources/Model.swift" "$task_source/Sources/Permissions.swift" "$task_source/Sources/Control.swift" \
+/usr/bin/xcrun swiftc "${task_flags[@]}" "$task_source/Sources/Transport.swift" "$task_source/Sources/DisplayAndSessionSettings.swift" \
+  "$task_source/Sources/SessionModel.swift" "$task_source/Sources/Permissions.swift" "$task_source/Sources/RemoteCanvas.swift" \
   "$task_source/Sources/Video.swift" "$task_source/Sources/Audio.swift" "$task_source/Tests/SessionRegression.swift" \
   -parse-as-library -o "$task_scratch/native-session"
 "$task_scratch/native-session"
