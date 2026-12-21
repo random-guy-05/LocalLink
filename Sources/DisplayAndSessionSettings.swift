@@ -11,22 +11,25 @@ enum RuntimeCompatibility {
 
 enum PicturePreset: String, CaseIterable {
     case retina = "Retina", sharp = "Studio", smooth = "Balanced", travel = "Travel"
-    var subtitle: String {
+
+    private var settings: (width: Int, height: Int, mbps: Int, symbol: String) {
         switch self {
-        case .retina: return "Up to 4K · 70 Mbps · crisp text and detail"
-        case .sharp: return "Up to 5K · 120 Mbps · maximum detail"
-        case .smooth: return "Up to 2560 × 1600 · 35 Mbps · everyday use"
-        case .travel: return "Up to 1080p · 12 Mbps · lighter connections"
+        case .retina: return (3840, 2160, 70, "display")
+        case .sharp:  return (5120, 3200, 120, "sparkles")
+        case .smooth: return (2560, 1600, 35, "water.waves")
+        case .travel: return (1920, 1080, 12, "airplane")
         }
     }
-    var symbol: String { switch self { case .retina: return "display"; case .sharp: return "sparkles"; case .smooth: return "water.waves"; case .travel: return "airplane" } }
+
+    var symbol: String { settings.symbol }
+
+    var subtitle: String {
+        "Up to \(settings.width) × \(settings.height) · \(settings.mbps) Mbps"
+    }
+
     func request(hevc: Bool, audio: Bool) -> StreamRequest {
-        switch self {
-        case .retina: return StreamRequest(width: 3840, height: 2160, fps: 60, mbps: 70, hevc: hevc, audio: audio)
-        case .sharp: return StreamRequest(width: 5120, height: 3200, fps: 60, mbps: 120, hevc: hevc, audio: audio)
-        case .smooth: return StreamRequest(width: 2560, height: 1600, fps: 60, mbps: 35, hevc: hevc, audio: audio)
-        case .travel: return StreamRequest(width: 1920, height: 1080, fps: 60, mbps: 12, hevc: hevc, audio: audio)
-        }
+        StreamRequest(width: settings.width, height: settings.height, fps: 60,
+                      mbps: settings.mbps, hevc: hevc, audio: audio)
     }
 }
 
