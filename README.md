@@ -19,12 +19,9 @@ You can mix builds. Monterey hosts lack system audio and require manual setup in
 
 Builds are ad-hoc signed and not notarized. If macOS blocks the app, use [Privacy & Security → Open Anyway](https://support.apple.com/102445).
 
-<details>
-<summary>Download verification</summary>
-
 ### Verify a download
 
-From this checkout, run the command for the DMG you downloaded. Each checks a single file against the [v0.5.3 checksums](checksums/v0.5.3.txt) without mounting the image.
+Compare the DMG with the [release checksums](checksums/v0.5.3.txt) before mounting it.
 
 ```sh
 # Sonoma and later
@@ -35,8 +32,6 @@ bash scripts/verify-download.sh ~/Downloads/LocalLink-0.5.3-legacy-macos12.3-uni
 ```
 
 Without a checkout, run `shasum -a 256` on the DMG and compare the result with the [release checksum file](https://github.com/random-guy-05/LocalLink/releases/download/v0.5.3/SHA256SUMS.txt).
-
-</details>
 
 ## Setup
 
@@ -54,13 +49,13 @@ Without a checkout, run `shasum -a 256` on the DMG and compare the result with t
 | Disconnect | Command–Shift–D, or close the viewer |
 | Scaling (Fit, Fill, Actual Pixels) | Toolbar at the top edge |
 
-Dropped connections retry automatically (1, 2, 4, 8, then every 15 seconds). A manual disconnect cancels retries and keeps your key. While sharing, LocalLink prevents idle sleep. It can't get past the lock screen, FileVault or a closed lid.
+Dropped connections retry automatically. Disconnect manually to stop retries. The host must stay awake and unlocked.
 
 ## Security
 
-Every connection authenticates with the pairing key, and TLS session resumption is disabled, so generating a new key immediately locks out old sessions. There's no plaintext fallback, telemetry, account or relay server. The PSK suite has no forward secrecy on its own. Tailscale adds a second encrypted layer.
+Anyone with the pairing key can connect while sharing is on. Keep it private. The listener may bind outside Tailscale. Restrict port 48100 and never forward it publicly.
 
-The host accepts one viewer at a time, bounds handshakes and packet sizes, and releases held keys when a viewer disconnects. Anyone with the key can connect while sharing is on, so treat it like a password. The listener can bind beyond the Tailscale interface: firewall port 48100 if needed and never forward it publicly.
+LocalLink uses TLS with a pre-shared key and disables session resumption. The suite alone lacks forward secrecy. Tailscale adds a second encrypted layer.
 
 ## Limitations
 
@@ -89,27 +84,12 @@ bash scripts/test.sh                                               # add LOCALLI
 dist/legacy/LocalLink.app/Contents/MacOS/LocalLink --legacy-ui-smoke-test
 ```
 
-Output goes to `dist/LocalLink.app` (Standard) and `dist/legacy/LocalLink.app` (Legacy). Tests cover encrypted loopback traffic, wrong-key rejection, protocol bounds, synthetic H.264/HEVC round trips up to 4K, and reconnect behavior. None of them capture the screen or inject input. CI builds both variants for both architectures and skips hardware codec tests.
+Builds go to `dist/LocalLink.app` or `dist/legacy/LocalLink.app`. Tests use synthetic frames and loopback traffic.
 
-<details>
-<summary>Packaging and source files</summary>
-
-To package a DMG:
+### Package a DMG
 
 ```sh
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements-release.txt
 DMGBUILD=.venv/bin/dmgbuild bash scripts/release.sh               # add LOCALLINK_VARIANT=legacy for Legacy
 ```
-
-| Area | Source |
-| --- | --- |
-| TLS and pairing | [Transport.swift](Sources/Transport.swift) |
-| Capture and playback | [Video.swift](Sources/Video.swift), [Audio.swift](Sources/Audio.swift) |
-| Input and permissions | [Control.swift](Sources/Control.swift), [Permissions.swift](Sources/Permissions.swift) |
-| Session and quality settings | [Model.swift](Sources/Model.swift), [Experience.swift](Sources/Experience.swift) |
-| macOS 12.3–13 | [LegacyApplication.swift](Sources/LegacyApplication.swift) |
-
-Earlier Moonlight and Sunshine integrations are available at tag `v0.3.0`.
-
-</details>
