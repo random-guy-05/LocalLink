@@ -456,10 +456,13 @@ enum NativePage: String, CaseIterable {
         reconnecting = true
         status = "Reconnecting…"
         let delay = SessionHealth.retryDelay(attempt: retryAttempt)
-        let intent = connectionIntent
         retryAt = Date().addingTimeInterval(delay)
+        scheduleRetry(after: UInt64(delay * 1_000_000_000))
+    }
+    private func scheduleRetry(after nanoseconds: UInt64) {
+        let intent = connectionIntent
         retryTask = Task { @MainActor [weak self] in
-            try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
+            try? await Task.sleep(nanoseconds: nanoseconds)
             guard !Task.isCancelled, let self, self.wantsConnection, self.connectionIntent == intent else {
                 return
             }
@@ -476,14 +479,7 @@ enum NativePage: String, CaseIterable {
         guard wantsConnection else { return }
         retryTask?.cancel()
         teardown(graceful: true, keepImage: true)
-        let intent = connectionIntent
-        retryTask = Task { @MainActor [weak self] in
-            try? await Task.sleep(nanoseconds: 600_000_000)
-            guard !Task.isCancelled, let self, self.wantsConnection, self.connectionIntent == intent else {
-                return
-            }
-            self.attemptConnection()
-        }
+        scheduleRetry(after: 600_000_000)
     }
     func disconnect() {
         retryTask?.cancel()
