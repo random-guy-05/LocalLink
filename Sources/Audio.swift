@@ -1,7 +1,6 @@
 import AVFoundation
 
 enum AudioPacket {
-    /// Native 48 kHz stereo float PCM, bounded to 4096 frames per message.
     static func encode(_ sample: CMSampleBuffer) -> Data? {
         guard let format = sample.formatDescription, let description = CMAudioFormatDescriptionGetStreamBasicDescription(format)?.pointee,
               description.mFormatID == kAudioFormatLinearPCM, description.mBitsPerChannel == 32,
@@ -25,10 +24,7 @@ enum AudioPacket {
         return data
     }
 }
-
-// Audio engine calls and teardown belong to one channel queue; its completion count is locked.
 final class NativeAudioPlayer: @unchecked Sendable {
-    // Connection tests and video-only sessions never need a Core Audio device.
     private lazy var engine: AVAudioEngine = {
         let engine = AVAudioEngine()
         engine.attach(player)

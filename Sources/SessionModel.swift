@@ -502,8 +502,6 @@ enum NativePage: String, CaseIterable {
         guard !hosting else { return }
         hostWanted = true
         refreshPermissions()
-        // Advisory checks must never prevent a real ScreenCaptureKit attempt.
-        // Accessibility controls input only; an unavailable input grant still allows viewing.
         if hostKey.isEmpty {
             do {
                 if let saved = try SecretStore.readChecked("host") {

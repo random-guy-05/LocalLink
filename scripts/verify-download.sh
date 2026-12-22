@@ -1,5 +1,4 @@
 #!/bin/bash
-# Check either published disk image without mounting it or requiring both DMGs.
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 if [[ $# != 1 || ! -f "$1" ]]; then

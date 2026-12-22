@@ -90,8 +90,6 @@ final class NativeEncoder {
             let result = VTSessionSetProperty(session, key: key, value: value as CFTypeRef)
             guard result == noErr else { stop(); throw LinkError.message("Hardware encoder rejected a required setting (\(result)).") }
         }
-        // Optional quality hints: unsupported hints must not reject an otherwise
-        // compatible hardware encoder. Real-time and no frame reordering stay required.
         VTSessionSetProperty(session, key: kVTCompressionPropertyKey_Quality, value: NSNumber(value: 0.9))
         VTSessionSetProperty(session, key: kVTCompressionPropertyKey_PrioritizeEncodingSpeedOverQuality, value: kCFBooleanFalse)
         let prepared = VTCompressionSessionPrepareToEncodeFrames(session)
@@ -123,8 +121,6 @@ final class NativeEncoder {
     func stop() { if let session { VTCompressionSessionCompleteFrames(session, untilPresentationTimeStamp: .invalid); VTCompressionSessionInvalidate(session) }; session = nil }
     deinit { stop() }
 }
-
-// Owned by exactly one LinkChannel queue, including teardown.
 final class NativeDecoder: @unchecked Sendable {
     private var session: VTDecompressionSession?
     private var format: CMVideoFormatDescription?
@@ -155,8 +151,6 @@ final class NativeDecoder: @unchecked Sendable {
     }
     deinit { stop() }
 }
-
-// Lifecycle runs on main; all sample/encoder access after startup runs on sampleQueue.
 final class NativeCapture: NSObject, SCStreamOutput, SCStreamDelegate, @unchecked Sendable {
     let sampleQueue = DispatchQueue(label: "LocalLink.capture", qos: .userInteractive)
     private var stream: SCStream?
@@ -181,8 +175,6 @@ final class NativeCapture: NSObject, SCStreamOutput, SCStreamDelegate, @unchecke
         } else if let mode = CGDisplayCopyDisplayMode(display.displayID) {
             source = CGSize(width: mode.pixelWidth, height: mode.pixelHeight)
         } else {
-            // SCDisplay reports points. Resolve this display's backing scale,
-            // rather than assuming that every attached display is Retina.
             let screen = NSScreen.screens.first { ($0.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber)?.uint32Value == display.displayID }
             let scale = screen?.backingScaleFactor ?? 1
             source = CGSize(width: CGFloat(display.width) * scale, height: CGFloat(display.height) * scale)

@@ -51,8 +51,6 @@ final class InputInjector {
         keys.removeAll(); buttons.removeAll()
     }
 }
-
-/// Decoding happens off-main; at most one decoded surface waits for presentation.
 final class VideoPresenter {
     private let lock = NSLock()
     private var latest: CVPixelBuffer?

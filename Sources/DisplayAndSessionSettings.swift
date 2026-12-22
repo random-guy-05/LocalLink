@@ -53,8 +53,6 @@ enum DisplayGeometry {
         return CGRect(x: bounds.midX - size.width / 2, y: bounds.midY - size.height / 2, width: size.width, height: size.height)
     }
 }
-
-/// Monotonic heartbeats determine health; unchanged desktop frames never expire a session.
 struct SessionHealth {
     static let heartbeatInterval: TimeInterval = 3
     static let timeout: TimeInterval = 18

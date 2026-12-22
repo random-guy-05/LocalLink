@@ -38,7 +38,6 @@ import ScreenCaptureKit
         }
         model.connect(); try await eventually { model.connected }
         print("PASS: native viewer connects/disconnects/reconnects four times with the same key")
-        // No video frames are delivered. Pongs keep an unchanged desktop alive.
         for _ in 0..<20 {
             try await Task.sleep(nanoseconds: 1_000_000_000); model.tick()
             precondition(model.connected && model.wantsConnection, "Idle desktop disconnected")
@@ -69,8 +68,6 @@ import ScreenCaptureKit
         try await eventually { reachable.wait(timeout: .now()) == .success }
         probe.cancel(); advisoryHost.stopHosting(); advisoryHost.shutdown()
         print("PASS: false legacy screen/Accessibility preflights do not block the actual secure host listener; capture was not invoked")
-
-        // Use the framework's exported domain rather than depending on its textual spelling.
         let realDenied = NSError(domain: SCStreamErrorDomain, code: -3801)
         precondition(HostPermissions.message(for: realDenied).contains("old entry"))
         let failureListener = try NWListener(using: LinkTLS.parameters(key: key), on: .any)

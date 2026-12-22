@@ -12,7 +12,6 @@ import SwiftUI
         for kind: NSWindow.ButtonType in [.closeButton, .miniaturizeButton, .zoomButton] {
             window.standardWindowButton(kind)?.isHidden = false
         }
-        // The green traffic light enters a native fullscreen Space instead of zooming.
         if let green = window.standardWindowButton(.zoomButton) {
             green.target = window
             green.action = #selector(NSWindow.toggleFullScreen(_:))

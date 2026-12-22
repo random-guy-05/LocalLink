@@ -1,4 +1,3 @@
-# Shared by build.sh, release.sh and test.sh.
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 version="0.5.3"
 variant="${LOCALLINK_VARIANT:-modern}"

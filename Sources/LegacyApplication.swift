@@ -2,9 +2,6 @@ import AVFoundation
 import AppKit
 import Combine
 import SwiftUI
-
-/// Monterey predates SwiftUI's openWindow and MenuBarExtra APIs. Keep the same
-/// workspace and viewer views, with AppKit owning their windows and menus.
 @MainActor final class LegacyApplication: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     private let model: NativeModel
     private var windows: [String: NSWindow] = [:]

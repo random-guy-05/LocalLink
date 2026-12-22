@@ -31,11 +31,9 @@ enum LinkTLS {
                 sec_protocol_options_add_pre_shared_key(tls.securityProtocolOptions, secret, label)
             }
         }
-        // Network.framework's external-PSK API uses the TLS 1.2 PSK suites.
         sec_protocol_options_set_min_tls_protocol_version(tls.securityProtocolOptions, .TLSv12)
         sec_protocol_options_set_max_tls_protocol_version(tls.securityProtocolOptions, .TLSv12)
         sec_protocol_options_append_tls_ciphersuite(tls.securityProtocolOptions, tls_ciphersuite_t(rawValue: UInt16(TLS_PSK_WITH_AES_128_GCM_SHA256))!)
-        // A changed or revoked key must never inherit an earlier authenticated session.
         sec_protocol_options_set_tls_resumption_enabled(tls.securityProtocolOptions, false)
         sec_protocol_options_set_tls_tickets_enabled(tls.securityProtocolOptions, false)
         let tcp = NWProtocolTCP.Options()
@@ -73,9 +71,6 @@ extension Data {
         return value
     }
 }
-
-/// One authenticated, encrypted stream. Reads are bounded before allocating a payload.
-/// All callbacks run on this channel's serial queue; the UI explicitly hops to main.
 final class LinkChannel {
     let connection: NWConnection
     let queue = DispatchQueue(label: "LocalLink.secure-channel", qos: .userInteractive)
@@ -114,8 +109,6 @@ final class LinkChannel {
         }
     }
     func sendJSON<T: Encodable>(_ kind: PacketKind, _ value: T, completion: (() -> Void)? = nil) { if let data = try? JSONEncoder().encode(value) { send(kind, data, completion: completion) } }
-    /// Let the host release its session before closing TCP. Older peers close on the
-    /// unknown goodbye packet; an acknowledgement or timeout always completes cleanup.
     func endSession(cleanup: @escaping () -> Void) {
         queue.async { [self] in
             guard !closed, ready, !closing else { cleanup(); finish("Disconnected"); return }
@@ -126,8 +119,6 @@ final class LinkChannel {
             queue.asyncAfter(deadline: .now() + 1) { [weak self] in self?.finish("Disconnected") }
         }
     }
-    /// Keep a terminal error alive until the peer closes, acknowledges it with
-    /// goodbye, or the deadline expires. Cancelling directly after send can drop it.
     func endWithStatus(_ status: HostStatus) {
         queue.async { [self] in
             guard !closed else { return }
