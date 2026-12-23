@@ -9,7 +9,7 @@ dmg="$root/dist/LocalLink-$version-$suffix.dmg"
 mkdir -p "$root/build" "$root/dist"
 /usr/bin/codesign --verify --deep --strict "$app"
 /usr/bin/lipo "$app/Contents/MacOS/LocalLink" -verify_arch x86_64 arm64
-/usr/bin/swift "$root/Tools/DmgBackground.swift" "$root/build/dmg-background-$variant.png"
+/usr/bin/swift "$root/Tools/DmgBackground.swift" "$root/build/dmg-background-$variant.png" "$minimum"
 "$dmgbuild" -s "$root/Tools/dmg-settings.py" \
   -D "app=$app" -D "guide=$root/Resources/Start Here.html" \
   -D "background=$root/build/dmg-background-$variant.png" \

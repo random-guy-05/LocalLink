@@ -149,27 +149,10 @@ struct NativeHome: View {
                 }.padding(.vertical, 18).padding(.horizontal, 24)
             }.surface()
             if model.connected { connectionSummary }
-            HStack(alignment: .top, spacing: 14) {
-                Image(systemName: "lock.shield").font(.system(size: 18)).foregroundStyle(accent).padding(
-                    .top, 1)
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(
-                        model.viewerKey.isEmpty
-                            ? "Connect your Mac once. Keep it close." : "Ready for the next time."
-                    ).font(.system(size: 13, weight: .medium))
-                    Text(
-                        model.viewerKey.isEmpty
-                            ? "Install LocalLink on the other Mac, open This Mac, and copy its pairing key. Tailscale connects your two computers."
-                            : "Your key stays in Keychain. Network interruptions reconnect automatically, and an idle desktop stays connected."
-                    ).font(.system(size: 12)).foregroundStyle(muted).lineSpacing(4)
-                }
-                Spacer(minLength: 5)
-            }.padding(20).surface()
-            HStack(spacing: 18) {
-                Label("Encrypted end to end", systemImage: "lock.fill")
-                Label("Hardware video", systemImage: "cpu")
-                Label("Native streaming engine", systemImage: "app.connected.to.app.below.fill")
-            }.font(.system(size: 10)).foregroundStyle(.tertiary).padding(.horizontal, 3)
+            if model.viewerKey.isEmpty {
+                Text("On the other Mac, open This Mac and copy the pairing key. Enter it with the Tailscale address in Set up Mac.")
+                    .font(.system(size: 12)).foregroundStyle(muted)
+            }
         }
     }
     @ViewBuilder private var connectionButton: some View {
@@ -302,8 +285,7 @@ struct NativeHome: View {
             Text(
                 "Sharing resumes when LocalLink reopens. Enable Open at login in Experience to make this Mac available after you sign in."
             ).font(.system(size: 11)).foregroundStyle(muted).lineSpacing(4)
-            if #available(macOS 13.0, *) {
-            } else {
+            if #unavailable(macOS 13.0) {
                 Text(
                     "Monterey shares video and remote control. Capturing this Mac’s system audio requires macOS 13 or later. Sound from a newer host can still play on this Mac."
                 ).font(.system(size: 11)).foregroundStyle(muted).lineSpacing(4)

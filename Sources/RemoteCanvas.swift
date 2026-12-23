@@ -86,7 +86,6 @@ final class NativeVideoView: NSView {
     private var pixelsSize = CGSize(width: 16, height: 9)
     private var focusObserver: NSObjectProtocol?
     private var tracking: NSTrackingArea?
-    private var modifierCodes: Set<UInt16> = []
     override var acceptsFirstResponder: Bool { true }
     override var isFlipped: Bool { true }
     override init(frame: NSRect) {
@@ -98,7 +97,7 @@ final class NativeVideoView: NSView {
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow(); window?.acceptsMouseMovedEvents = true
         if let focusObserver { NotificationCenter.default.removeObserver(focusObserver) }
-        if let window { focusObserver = NotificationCenter.default.addObserver(forName: NSWindow.didResignKeyNotification, object: window, queue: .main) { [weak self] _ in self?.releaseInput?(); self?.modifierCodes.removeAll(); self?.showCursor() } }
+        if let window { focusObserver = NotificationCenter.default.addObserver(forName: NSWindow.didResignKeyNotification, object: window, queue: .main) { [weak self] _ in self?.releaseInput?(); self?.showCursor() } }
     }
     override func updateTrackingAreas() {
         super.updateTrackingAreas()
@@ -136,7 +135,7 @@ final class NativeVideoView: NSView {
         let rect = viewport
         pointerInside = rect.contains(point); updateCursor()
         guard rect.width > 0, rect.height > 0 else { return }
-        if !rect.contains(point), kind == "down" || (kind == "move" && NSEvent.pressedMouseButtons == 0) { return }
+        if !pointerInside, kind == "down" || (kind == "move" && NSEvent.pressedMouseButtons == 0) { return }
         sendInput?(RemoteInput(kind: kind, x: max(0, min(1, (point.x - rect.minX) / rect.width)), y: max(0, min(1, (point.y - rect.minY) / rect.height)), button: min(2, event.buttonNumber), flags: UInt64(event.modifierFlags.rawValue)))
     }
     private func showCursor() { if cursorHidden { NSCursor.unhide(); cursorHidden = false } }
@@ -164,7 +163,6 @@ final class NativeVideoView: NSView {
         guard inputEnabled else { return }
         let masks: [UInt16: NSEvent.ModifierFlags] = [54: .command, 55: .command, 56: .shift, 60: .shift, 58: .option, 61: .option, 59: .control, 62: .control, 57: .capsLock, 63: .function]
         let down = masks[event.keyCode].map { event.modifierFlags.contains($0) } ?? false
-        if down { modifierCodes.insert(event.keyCode) } else { modifierCodes.remove(event.keyCode) }
         sendInput?(RemoteInput(kind: "flags", code: event.keyCode, button: down ? 1 : 0, flags: UInt64(event.modifierFlags.rawValue)))
     }
     private func handleLocalShortcut(_ event: NSEvent) -> Bool {
@@ -190,7 +188,7 @@ struct RemoteCanvas: NSViewRepresentable {
     var release: () -> Void
     var releaseShortcut: () -> Void
     func makeNSView(context: Context) -> NativeVideoView {
-        let view = NativeVideoView(); presenter.canvas = view
+        let view = NativeVideoView()
         updateNSView(view, context: context); return view
     }
     func updateNSView(_ view: NativeVideoView, context: Context) {

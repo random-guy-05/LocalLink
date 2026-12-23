@@ -83,11 +83,9 @@ enum NativePage: String, CaseIterable {
     @Published var wantsConnection = false
     @Published var reconnecting = false
     @Published var retryAttempt = 0
-    @Published var retryAt: Date?
     @Published var reconnectReason: String?
     @Published var loginEnabled = false
     @Published var loginApprovalNeeded = false
-    @Published var sessionStarted: Date?
     @Published var status = "Ready when you are"
     @Published var hostStatus = "Sharing is off"
     @Published var error: String?
@@ -132,7 +130,6 @@ enum NativePage: String, CaseIterable {
     private var frames = 0
     private var bytes = 0
     private var lastStats = ProcessInfo.processInfo.systemUptime
-    private var lastFrame = ProcessInfo.processInfo.systemUptime
     private var sentPing: Data?
     private var pingTime = ProcessInfo.processInfo.systemUptime
     private var sessionID = UUID()
@@ -156,8 +153,6 @@ enum NativePage: String, CaseIterable {
         if !preview {
             viewerKey = SecretStore.read("viewer:\(host)") ?? ""
             hostKey = SecretStore.read("host") ?? ""
-        }
-        if !preview {
             let defaults = UserDefaults.standard
             computerName = defaults.string(forKey: "computerName") ?? "Mac mini"
             preset = PicturePreset(rawValue: defaults.string(forKey: "qualityPreset") ?? "") ?? .retina
@@ -173,10 +168,7 @@ enum NativePage: String, CaseIterable {
             }
         }
         refreshPermissions()
-        presenter.onPresented = { [weak self] in
-            self?.frames += 1
-            self?.lastFrame = ProcessInfo.processInfo.systemUptime
-        }
+        presenter.onPresented = { [weak self] in self?.frames += 1 }
         if !preview {
             let timer = Timer(timeInterval: 1, repeats: true) { [weak self] _ in
                 MainActor.assumeIsolated { self?.tick() }
@@ -317,7 +309,6 @@ enum NativePage: String, CaseIterable {
             viewer = channel
             decoder.onPixels = { [weak presenter] pixels in presenter?.present(pixels) }
             connecting = true
-            retryAt = nil
             status = retryAttempt > 0 ? "Reconnecting…" : "Connecting securely…"
             let request = self.request
             channel.onReady = { [weak self, weak channel] in
@@ -350,7 +341,6 @@ enum NativePage: String, CaseIterable {
                             self.reconnecting = false
                             self.connected = true
                             self.retryAttempt = 0
-                            self.status = "Connected"
                             self.error = nil
                             self.reconnectReason = nil
                             self.remoteControlAvailable = status.controlAvailable ?? true
@@ -361,7 +351,6 @@ enum NativePage: String, CaseIterable {
                             self.codec = status.codec
                             self.lastHeartbeat = ProcessInfo.processInfo.systemUptime
                             self.pingTime = 0
-                            self.sessionStarted = self.sessionStarted ?? Date()
                             self.save(self.autoReconnect, "resumeViewer")
                         }
                     case .ping: channel?.send(.pong, packet.body)
@@ -445,7 +434,6 @@ enum NativePage: String, CaseIterable {
         guard autoReconnect, retryAllowed else {
             wantsConnection = false
             reconnecting = false
-            retryAt = nil
             save(false, "resumeViewer")
             status = "Disconnected"
             error = reason
@@ -456,7 +444,6 @@ enum NativePage: String, CaseIterable {
         reconnecting = true
         status = "Reconnecting…"
         let delay = SessionHealth.retryDelay(attempt: retryAttempt)
-        retryAt = Date().addingTimeInterval(delay)
         scheduleRetry(after: UInt64(delay * 1_000_000_000))
     }
     private func scheduleRetry(after nanoseconds: UInt64) {
@@ -488,11 +475,9 @@ enum NativePage: String, CaseIterable {
         wantsConnection = false
         reconnecting = false
         retryAttempt = 0
-        retryAt = nil
         save(false, "resumeViewer")
         teardown(graceful: true, keepImage: false)
         status = "Ready to connect"
-        sessionStarted = nil
     }
     func startHosting() {
         guard !hosting else { return }
